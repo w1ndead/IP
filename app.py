@@ -1,16 +1,32 @@
 import json
-import sys
-from pathlib import Path
-from flask import Flask, render_template
+import os
 import socket
+import subprocess
+import sys
 import webbrowser
+from pathlib import Path
 from urllib.request import urlopen
-from werkzeug.serving import make_server
 
 project_dir = Path(__file__).resolve().parent
-if (project_dir / ".deps").is_dir():
-    sys.path.append(str(project_dir / ".deps"))
+deps_dir = project_dir / ".deps"
+if deps_dir.is_dir():
+    sys.path.insert(0, str(deps_dir))
 
+try:
+    from flask import Flask, render_template
+    from werkzeug.serving import make_server
+except ModuleNotFoundError:
+    if __name__ != "__main__" or os.environ.get("IP_DEPS_INSTALLED") == "1":
+        raise
+    print("Installing site dependencies...", flush=True)
+    subprocess.run(
+        [sys.executable, "-m", "pip", "install", "--upgrade", "--target",
+         str(deps_dir), "-r", str(project_dir / "requirements.txt")],
+        check=True,
+    )
+    # Restart with a clean import state after installing the dependencies.
+    sys.exit(subprocess.call([sys.executable, str(Path(__file__).resolve()), *sys.argv[1:]],
+                             env={**os.environ, "IP_DEPS_INSTALLED": "1"}))
 
 app = Flask(__name__)
 checklist_path = project_dir / "data" / "checklist.json"
