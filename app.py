@@ -1,5 +1,4 @@
 import json
-import os
 import socket
 import subprocess
 import sys
@@ -16,7 +15,7 @@ try:
     from flask import Flask, render_template
     from werkzeug.serving import make_server
 except ModuleNotFoundError:
-    if __name__ != "__main__" or os.environ.get("IP_DEPS_INSTALLED") == "1":
+    if __name__ != "__main__":
         raise
     print("Installing site dependencies...", flush=True)
     subprocess.run(
@@ -24,9 +23,10 @@ except ModuleNotFoundError:
          str(deps_dir), "-r", str(project_dir / "requirements.txt")],
         check=True,
     )
-    # Restart with a clean import state after installing the dependencies.
-    sys.exit(subprocess.call([sys.executable, str(Path(__file__).resolve()), *sys.argv[1:]],
-                             env={**os.environ, "IP_DEPS_INSTALLED": "1"}))
+    if str(deps_dir) not in sys.path:
+        sys.path.insert(0, str(deps_dir))
+    from flask import Flask, render_template
+    from werkzeug.serving import make_server
 
 app = Flask(__name__)
 checklist_path = project_dir / "data" / "checklist.json"
