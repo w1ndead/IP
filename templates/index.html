@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="description" content="Чек-лист осмотра дома из сруба перед ремонтом. Приметы распространенных проблем и способы их устранения.">
+    <title>Осмотр дома из сруба</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script defer src="{{ url_for('static', filename='checklist.js') }}"></script>
+</head>
+<body>
+    <main class="container">
+        <section class="hero" aria-labelledby="page-title">
+            <div class="hero-copy">
+                <h1 id="page-title">Осмотр дома<br>из сруба</h1>
+                <p>Перед ремонтом проверьте дом от фундамента до дымохода. Здесь собраны признаки типичных проблем и способы их устранения.</p>
+                <a class="hero-link" href="#checklist">К чек-листу</a>
+            </div>
+            <img class="hero-image" src="{{ url_for('static', filename='log-house.jpg') }}" alt="Старый бревенчатый дом с деревянными наличниками" width="1536" height="1024" fetchpriority="high">
+        </section>
+
+        <section id="checklist" class="checklist" aria-labelledby="checklist-title">
+            <div class="checklist-heading">
+                <div>
+                    <h2 id="checklist-title">Чек-лист осмотра</h2>
+                    <p class="checklist-meta">Выберите то, что заметили при осмотре, чтобы узнать возможную причину и способ ремонта.</p>
+                </div>
+                <div class="search" role="search" hidden>
+                    <label class="visually-hidden" for="issue-search">Поиск по чек-листу</label>
+                    <span class="search-icon" aria-hidden="true"></span>
+                    <input type="search" id="issue-search" placeholder="Поиск по чек-листу" autocomplete="off" aria-controls="issue-list">
+                </div>
+            </div>
+            <p class="visually-hidden" id="search-status" role="status"></p>
+            <div class="checklist-layout">
+                <nav class="section-nav" aria-label="Разделы осмотра">
+                    <p class="section-nav-label">Разделы</p>
+                    <ul>
+                        {% for section in sections %}
+                        <li data-section-link="{{ section.id }}">
+                            <a href="#{{ section.id }}">{{ section.title }}</a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </nav>
+                <div id="issue-list">
+                    <p class="no-results" hidden>Ничего не найдено. Попробуйте другое слово или очистите поиск.</p>
+                    {% for section in sections %}
+                    <section class="issue-section" id="{{ section.id }}" aria-labelledby="{{ section.id }}-title">
+                        <header class="section-heading">
+                            <h3 id="{{ section.id }}-title">{{ section.title }}</h3>
+                            <p>{{ section.description }}</p>
+                        </header>
+                        <ul class="issue-items" role="list">
+                            {% for item in section['items'] %}
+                            <li class="issue-item" id="item-{{ item.number }}" data-check="{{ item.check }}">
+                                <details>
+                                    <summary>
+                                        <span class="issue-title">{{ item.symptom }}</span>
+                                        <span class="details-icon" aria-hidden="true"></span>
+                                    </summary>
+                                    <dl class="issue-details">
+                                        <div>
+                                            <dt>Возможная проблема</dt>
+                                            <dd><strong class="problem-name">{{ item.title }}</strong> {{ item.signs }}</dd>
+                                        </div>
+                                        <div><dt>Решение и профилактика</dt><dd>{{ item.action }}</dd></div>
+                                    </dl>
+                                </details>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </section>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
